@@ -4,6 +4,7 @@ import { useMemo, useEffect, useState } from "react"
 import { useAppStore } from "@/lib/store"
 import { getWorkers } from "@/lib/api"
 import { workerContractorId } from "@/lib/contractors"
+import { MedicalStatusCard } from "@/components/medical-status-card"
 import type { ReactNode } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -22,6 +23,7 @@ interface Worker {
   status: string
   contractor_id: string
   contractor_name?: string
+  mdcl?: string
 }
 
 export default function ContractorDashboard() {
@@ -179,6 +181,8 @@ export default function ContractorDashboard() {
           subtitle="New additions"
         />
       </section>
+
+      <MedicalStatusCard workers={approvedWorkers} variant="contractor" />
 
       <section className="grid gap-6 xl:grid-cols-2">
         <Card className="rounded-3xl border-none bg-white shadow-xl">

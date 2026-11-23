@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { CalendarDays, Check, Clock, Users, LogOut } from "lucide-react"
 import Link from "next/link"
+import { MedicalStatusCard } from "@/components/medical-status-card"
 
 interface Worker {
   id: string
@@ -21,6 +22,7 @@ interface Worker {
   status: string
   contractor_id: string
   contractor_name?: string
+  mdcl?: string
 }
 
 export default function HRDashboard() {
@@ -228,7 +230,7 @@ export default function HRDashboard() {
           </CardContent>
         </Card>
 
-
+        <MedicalStatusCard workers={activeWorkers} variant="hr" />
       </section>
 
 

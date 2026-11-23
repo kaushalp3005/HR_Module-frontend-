@@ -23,3 +23,30 @@ export function parseMedical(value?: string | null): { done: boolean; date: stri
 export function formatMedical(done: boolean, date: string): string {
   return done && date ? date : MEDICAL_NOT_DONE
 }
+
+export type MedicalStatus = "Done" | "Not done"
+
+const MONTH_PREFIX = /^(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)/
+
+/**
+ * Whether a stored mdcl value means the medical has been done, for counting.
+ * Unlike parseMedical(), this also reads the older typed-in notes: a month
+ * ("AUG-2026", "AUG -2026", "DEC") or "MEDICAL DONE" counts as done, while
+ * "NO", "NOT", "VACCINE NOT GIVEN" and blanks do not. Anything unrecognised
+ * counts as not done, which puts it in front of HR to correct.
+ */
+export function medicalStatus(value?: string | null): MedicalStatus {
+  const text = (value ?? "").trim().toUpperCase()
+  if (!text) return "Not done"
+  if (parseMedical(text).done) return "Done" // ISO date saved by the forms
+  // Checked before DONE, so "NOT DONE" is not read as done. "^NO\b" leaves "NOV" alone.
+  if (/^NO\b/.test(text) || /\bNOT\b/.test(text)) return "Not done"
+  if (/\bDONE\b/.test(text) || MONTH_PREFIX.test(text)) return "Done"
+  return "Not done"
+}
+
+/** What is on record, for display: the medical date, the old note as typed, or "—". */
+export function medicalRecord(value?: string | null): string {
+  const { date, legacy } = parseMedical(value)
+  return date || legacy || ((value ?? "").trim() ? MEDICAL_NOT_DONE : "—")
+}
