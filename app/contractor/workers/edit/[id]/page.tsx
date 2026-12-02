@@ -80,10 +80,13 @@ const defaultValues: EditWorkerFormValues = {
   bankAc: "",
   ifscCode: "",
   aprnSize: "",
+  aprnAllocated: false,
   apronLockerNo: "",
   ftwrSize: "",
+  ftwrAllocated: false,
   mdclDone: false,
   mdclDate: "",
+  vaccinationDate: "",
   remark: "",
   passportPhoto: null,
   aadharCard: null,
@@ -138,6 +141,7 @@ export default function EditWorkerPage() {
   // Free text a worker already had in mdcl (e.g. "AUG-2026"), shown so it is not
   // silently replaced without the contractor seeing it.
   const [legacyMedical, setLegacyMedical] = useState("")
+  const [legacyVaccination, setLegacyVaccination] = useState("")
   // Photos already stored for this worker. Kept apart from the previews so the form
   // can say whether a picture is the saved one or a newly chosen replacement.
   const [savedPhotos, setSavedPhotos] = useState<{ passport: string | null; aadhaar: string | null; pan: string | null }>({
@@ -163,6 +167,7 @@ export default function EditWorkerPage() {
         form.reset(workerToFormValues(data))
         setStoredValues(storedFormValues(data))
         setLegacyMedical(parseMedical(data.mdcl).legacy)
+        setLegacyVaccination(parseMedical(data.vaccination).legacy)
 
         // Show the photos already on file instead of empty upload boxes.
         setSavedPhotos({
@@ -1021,6 +1026,28 @@ export default function EditWorkerPage() {
 
                 <FormField
                   control={form.control}
+                  name="aprnAllocated"
+                  render={({ field }) => (
+                    <FormItem className="md:col-span-1">
+                      <FormLabel>Apron Allocation Status</FormLabel>
+                      <FormControl>
+                        <label className="flex h-9 items-center gap-2 text-sm">
+                          <input
+                            type="checkbox"
+                            className="h-4 w-4 accent-stone-900"
+                            checked={field.value}
+                            onChange={(e) => field.onChange(e.target.checked)}
+                          />
+                          <span>Apron allocated</span>
+                        </label>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
                   name="apronLockerNo"
                   render={({ field }) => (
                     <FormItem className="md:col-span-1">
@@ -1041,6 +1068,28 @@ export default function EditWorkerPage() {
                       <FormLabel>Footwear Size</FormLabel>
                       <FormControl>
                         <Input maxLength={MAX_LENGTH.ftwrSize} placeholder="e.g., 7, 8, 9" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="ftwrAllocated"
+                  render={({ field }) => (
+                    <FormItem className="md:col-span-1">
+                      <FormLabel>Footwear Allocation Status</FormLabel>
+                      <FormControl>
+                        <label className="flex h-9 items-center gap-2 text-sm">
+                          <input
+                            type="checkbox"
+                            className="h-4 w-4 accent-stone-900"
+                            checked={field.value}
+                            onChange={(e) => field.onChange(e.target.checked)}
+                          />
+                          <span>Footwear allocated</span>
+                        </label>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -1094,6 +1143,25 @@ export default function EditWorkerPage() {
                     )}
                   />
                 )}
+
+                <FormField
+                  control={form.control}
+                  name="vaccinationDate"
+                  render={({ field }) => (
+                    <FormItem className="md:col-span-1">
+                      <FormLabel>Vaccination Date</FormLabel>
+                      <FormControl>
+                        <Input type="date" {...field} />
+                      </FormControl>
+                      {legacyVaccination && (
+                        <FormDescription>
+                          Currently saved as &quot;{legacyVaccination}&quot;. Enter a date to replace it.
+                        </FormDescription>
+                      )}
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
                 <FormField
                   control={form.control}

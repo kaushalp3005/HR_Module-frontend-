@@ -10,7 +10,7 @@ import { useAppStore } from "@/lib/store"
 import { addWorker, getNextEmpId } from "@/lib/api"
 import { workerContractorId, workerContractorName } from "@/lib/contractors"
 import { formatMedical, MEDICAL_NOT_DONE } from "@/lib/medical"
-import { MAX_LENGTH } from "@/lib/worker-form"
+import { APRON_ALLOCATED, FOOTWEAR_ALLOCATED, MAX_LENGTH } from "@/lib/worker-form"
 import { toast } from "sonner"
 import { shrinkImage, formatBytes, MAX_UPLOAD_BYTES, MAX_SENT_BYTES } from "@/lib/image"
 
@@ -32,6 +32,7 @@ import {
   FormMessage,
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
 import {
   Select,
   SelectContent,
@@ -82,15 +83,19 @@ const workerFormSchema = z.object({
   }),
   permanentAddress: z.string().optional(),
   rentalAddress: z.string().optional(),
+  address: z.string().optional(),
   pinCode: z.string().optional(),
   bankName: z.string().optional(),
   bankAc: z.string().optional(),
   ifscCode: z.string().optional(),
   aprnSize: z.string().optional(),
+  aprnAllocated: z.boolean(),
   apronLockerNo: z.string().optional(),
   ftwrSize: z.string().optional(),
+  ftwrAllocated: z.boolean(),
   mdclDone: z.boolean(),
   mdclDate: z.string().optional(),
+  vaccinationDate: z.string().optional(),
   remark: z.string().optional(),
   passportPhoto: z.any().refine(val => val !== null, "Passport photo is required"),
   aadharCard: z.any().refine(val => val !== null, "Aadhaar card photo is required"),
@@ -129,15 +134,19 @@ const defaultValues: Partial<AddWorkerFormValues> = {
   currentlyStayingType: undefined,
   permanentAddress: "",
   rentalAddress: "",
+  address: "",
   pinCode: "",
   bankName: "",
   bankAc: "",
   ifscCode: "",
   aprnSize: "",
+  aprnAllocated: false,
   apronLockerNo: "",
   ftwrSize: "",
+  ftwrAllocated: false,
   mdclDone: false,
   mdclDate: "",
+  vaccinationDate: "",
   remark: "",
   emrcyPNm: "",
   resp: "",
@@ -383,6 +392,7 @@ export default function AddWorkerPage() {
         currently_staying_type: values.currentlyStayingType || undefined,
         permanent_address: values.permanentAddress || undefined,
         rental_address: values.rentalAddress || undefined,
+        address: values.address || undefined,
         pin_code: values.pinCode || undefined,
         
         // Banking Information
@@ -392,9 +402,12 @@ export default function AddWorkerPage() {
         
         // Additional Information
         aprn_size: values.aprnSize || undefined,
+        aprn_allocation_status: values.aprnAllocated ? APRON_ALLOCATED : undefined,
         apron_locker_no: values.apronLockerNo || undefined,
         ftwr_size: values.ftwrSize || undefined,
+        ftwr_allocation_status: values.ftwrAllocated ? FOOTWEAR_ALLOCATED : undefined,
         mdcl: formatMedical(values.mdclDone, values.mdclDate || ""),
+        vaccination: values.vaccinationDate || undefined,
         remark: values.remark || undefined,
         
         // Contractor Information
@@ -1005,6 +1018,20 @@ export default function AddWorkerPage() {
 
                 <FormField
                   control={form.control}
+                  name="address"
+                  render={({ field }) => (
+                    <FormItem className="md:col-span-2">
+                      <FormLabel>Address (Optional)</FormLabel>
+                      <FormControl>
+                        <Textarea placeholder="Enter address" className="resize-none" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
                   name="pinCode"
                   render={({ field }) => (
                     <FormItem className="md:col-span-1">
@@ -1087,6 +1114,28 @@ export default function AddWorkerPage() {
 
                 <FormField
                   control={form.control}
+                  name="aprnAllocated"
+                  render={({ field }) => (
+                    <FormItem className="md:col-span-1">
+                      <FormLabel>Apron Allocation Status</FormLabel>
+                      <FormControl>
+                        <label className="flex h-9 items-center gap-2 text-sm">
+                          <input
+                            type="checkbox"
+                            className="h-4 w-4 accent-stone-900"
+                            checked={field.value}
+                            onChange={(e) => field.onChange(e.target.checked)}
+                          />
+                          <span>Apron allocated</span>
+                        </label>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
                   name="apronLockerNo"
                   render={({ field }) => (
                     <FormItem className="md:col-span-1">
@@ -1107,6 +1156,28 @@ export default function AddWorkerPage() {
                       <FormLabel>Footwear Size</FormLabel>
                       <FormControl>
                         <Input maxLength={MAX_LENGTH.ftwrSize} placeholder="e.g., 7, 8, 9" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="ftwrAllocated"
+                  render={({ field }) => (
+                    <FormItem className="md:col-span-1">
+                      <FormLabel>Footwear Allocation Status</FormLabel>
+                      <FormControl>
+                        <label className="flex h-9 items-center gap-2 text-sm">
+                          <input
+                            type="checkbox"
+                            className="h-4 w-4 accent-stone-900"
+                            checked={field.value}
+                            onChange={(e) => field.onChange(e.target.checked)}
+                          />
+                          <span>Footwear allocated</span>
+                        </label>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -1156,6 +1227,20 @@ export default function AddWorkerPage() {
                     )}
                   />
                 )}
+
+                <FormField
+                  control={form.control}
+                  name="vaccinationDate"
+                  render={({ field }) => (
+                    <FormItem className="md:col-span-1">
+                      <FormLabel>Vaccination Date</FormLabel>
+                      <FormControl>
+                        <Input type="date" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
                 <FormField
                   control={form.control}

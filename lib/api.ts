@@ -49,9 +49,12 @@ export interface AddWorkerPayload {
 
   // Additional Information
   aprn_size?: string;
+  aprn_allocation_status?: string;
   apron_locker_no?: string;
   ftwr_size?: string;
+  ftwr_allocation_status?: string;
   mdcl?: string;
+  vaccination?: string;
   remark?: string;
 
   // Contractor Information
@@ -117,9 +120,12 @@ export async function addWorker(payload: AddWorkerPayload): Promise<WorkerRespon
   if (payload.ifsc_code) formData.append('ifsc_code', payload.ifsc_code);
 
   if (payload.aprn_size) formData.append('aprn_size', payload.aprn_size);
+  if (payload.aprn_allocation_status) formData.append('aprn_allocation_status', payload.aprn_allocation_status);
   if (payload.apron_locker_no) formData.append('apron_locker_no', payload.apron_locker_no);
   if (payload.ftwr_size) formData.append('ftwr_size', payload.ftwr_size);
+  if (payload.ftwr_allocation_status) formData.append('ftwr_allocation_status', payload.ftwr_allocation_status);
   if (payload.mdcl) formData.append('mdcl', payload.mdcl);
+  if (payload.vaccination) formData.append('vaccination', payload.vaccination);
   if (payload.remark) formData.append('remark', payload.remark);
 
   formData.append('contractor_id', payload.contractor_id);

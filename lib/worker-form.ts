@@ -39,10 +39,13 @@ export type EditWorkerFormValues = {
   bankAc: string
   ifscCode: string
   aprnSize: string
+  aprnAllocated: boolean
   apronLockerNo: string
   ftwrSize: string
+  ftwrAllocated: boolean
   mdclDone: boolean
   mdclDate: string
+  vaccinationDate: string
   remark: string
   passportPhoto: File | null
   aadharCard: File | null
@@ -76,6 +79,10 @@ export const MAX_LENGTH = {
   ftwrSize: 10,
   remark: 255,
 } as const
+
+// The values the HR sheet import stored for an allocated item; not allocated is empty.
+export const APRON_ALLOCATED = "YES"
+export const FOOTWEAR_ALLOCATED = "DONE"
 
 type TextField = Exclude<
   keyof AddWorkerPayload,
@@ -119,10 +126,14 @@ export function storedFormValues(worker: WorkerRecord): EditWorkerFormValues {
     bankAc: worker.bank_ac || "",
     ifscCode: worker.ifsc_code || "",
     aprnSize: worker.aprn_size || "",
+    aprnAllocated: worker.aprn_allocation_status === APRON_ALLOCATED,
     apronLockerNo: worker.apron_locker_no || "",
     ftwrSize: worker.ftwr_size || "",
+    ftwrAllocated: worker.ftwr_allocation_status === FOOTWEAR_ALLOCATED,
     mdclDone: medical.done,
     mdclDate: medical.date,
+    // Stored like mdcl: a date, with or without a time, or an old typed-in note
+    vaccinationDate: parseMedical(worker.vaccination).date,
     remark: worker.remark || "",
     passportPhoto: null,
     aadharCard: null,
@@ -173,9 +184,12 @@ function toApiFields(v: EditWorkerFormValues): Record<TextField, string> {
     bank_ac: v.bankAc,
     ifsc_code: v.ifscCode,
     aprn_size: v.aprnSize,
+    aprn_allocation_status: v.aprnAllocated ? APRON_ALLOCATED : "",
     apron_locker_no: v.apronLockerNo,
     ftwr_size: v.ftwrSize,
+    ftwr_allocation_status: v.ftwrAllocated ? FOOTWEAR_ALLOCATED : "",
     mdcl: formatMedical(v.mdclDone, v.mdclDate),
+    vaccination: v.vaccinationDate,
     remark: v.remark,
   }
 }
